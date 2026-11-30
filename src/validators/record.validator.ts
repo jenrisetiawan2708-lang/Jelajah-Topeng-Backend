@@ -153,6 +153,15 @@ export function checkRecord(
     if (message) errors.amount = message;
   }
 
+  // Notifikasi: foto OPSIONAL. Kalau diisi, harus URL Vercel Blob yang sah.
+  if (kind === "notification") {
+    const image = get("imageUrl");
+    if (image) {
+      if (!BLOB_URL_RE.test(image)) errors.imageUrl = "URL gambar tidak valid";
+      else if (image.length > MAX_IMAGE_URL_LENGTH) errors.imageUrl = "URL gambar terlalu panjang";
+    }
+  }
+
   return errors;
 }
 
@@ -188,6 +197,8 @@ export const validateRecord: RequestHandler = (req, res, next) => {
     return res.fail("Validasi gagal", 400, mapped);
   }
 
-  req.body = parsed.data;
+  // Hanya panji dan notifikasi yang boleh punya gambar.
+  const keepsImage = parsed.data.kind === "panji" || parsed.data.kind === "notification";
+  req.body = keepsImage ? parsed.data : { ...parsed.data, imageUrl: "" };
   next();
 };

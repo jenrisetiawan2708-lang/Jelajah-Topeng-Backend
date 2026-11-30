@@ -1,4 +1,4 @@
-﻿import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "../config/db";
 import { ALL_USERS } from "../validators/record.validator";
 
@@ -8,6 +8,7 @@ export type MyNotificationDTO = {
   message: string;
   recipient: string;
   date: string;
+  imageUrl: string;
   createdAt: string;
   read: boolean;
   readAt: string | null;
@@ -26,6 +27,7 @@ interface MineRow extends RowDataPacket {
   description: string;
   location: string;
   date_value: string;
+  image_url: string;
   updated_at: Date;
   read_at: Date | null;
 }
@@ -42,7 +44,7 @@ const TARGET_SQL = "(r.location = ? OR LOWER(TRIM(r.location)) = ?)";
 // Daftar notifikasi milik satu user + status baca PER USER.
 export async function listForUser(userId: string, email: string): Promise<MyNotificationDTO[]> {
   const [rows] = await pool.execute<MineRow[]>(
-    `SELECT r.id, r.name, r.description, r.location, r.date_value, r.updated_at, nr.read_at
+    `SELECT r.id, r.name, r.description, r.location, r.date_value, r.image_url, r.updated_at, nr.read_at
      FROM content_records r
      LEFT JOIN notification_reads nr
        ON nr.notification_id = r.id AND nr.user_id = ?
@@ -57,6 +59,7 @@ export async function listForUser(userId: string, email: string): Promise<MyNoti
     message: r.description,
     recipient: r.location,
     date: r.date_value,
+    imageUrl: r.image_url ?? "",
     createdAt: r.updated_at.toISOString(),
     read: r.read_at !== null,
     readAt: r.read_at ? r.read_at.toISOString() : null,
@@ -81,7 +84,6 @@ export async function markRead(notificationId: string, userId: string): Promise<
   );
 }
 
-// Untuk bell admin: status baca tiap notifikasi yang dibuat admin ini.
 // Untuk bell admin: notifikasi dianggap terbaca hanya jika
 // SELURUH penerima notifikasi sudah membaca lewat aplikasi mobile.
 export async function statusForAdmin(
