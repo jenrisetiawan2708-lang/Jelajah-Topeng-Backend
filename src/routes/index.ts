@@ -5,6 +5,8 @@ import aiRoute from "./ai.route";
 import authRoute from "./auth.route";
 import contentRoute from "./content.route";
 import dashboardRoute from "./dashboard.route";
+import gameRoute from "./game.route";
+import leaderboardRoute from "./leaderboard.route";
 import notificationRoute from "./notification.route";
 import paymentRoute from "./payment.route";
 import recordRoute from "./record.route";
@@ -28,5 +30,7 @@ api.use("/refunds", refundRoute);
 api.use("/payments", paymentRoute);
 api.use("/dashboard", dashboardRoute);
 api.use("/notifications", notificationRoute);
+api.use("/game", gameRoute);
+api.use("/leaderboard", leaderboardRoute);
 
 export default api;
